@@ -1,8 +1,7 @@
 import React from 'react';
 
 function WatchProviders({ providers }) {
-
-  if (!providers || !providers.flatrate) {
+  if (!providers || !providers.flatrate || providers.flatrate.length === 0) {
     return null;
   }
 

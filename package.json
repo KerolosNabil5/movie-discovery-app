@@ -12,7 +12,6 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.2.4",
     "appwrite": "^24.2.0",
-    "justwatch-api": "^1.0.7",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "react-router-dom": "^7.14.2",

@@ -23,54 +23,57 @@ function MovieDetails() {
     };
 
     useEffect(() => {
-        const fetchAllData = async () => {
-            setIsLoading(true);
-            setError('');
-            setRecommended([]);
-            setWatchProviders(null);
+    const fetchAllData = async () => {
+        window.scrollTo(0, 0);
+        setIsLoading(true);
+        setError('');
+        setRecommended([]);
+        setWatchProviders(null);
 
-            try {
-                const geoResponse = await fetch('https://ipapi.co/json/');
-                const geoData = await geoResponse.json();
-                const userCountry = geoData.country_code || 'US';
+        try {
+            // Reverting to the original, insecure geolocation API
+            const geoResponse = await fetch('http://ip-api.com/json/?fields=countryCode');
+            const geoData = await geoResponse.json();
+            const userCountry = geoData.countryCode || 'US';
 
-                const detailsPromise = fetch(`${API_BASE_URL}/movie/${id}`, API_OPTIONS);
-                const recommendationsPromise = fetch(`${API_BASE_URL}/movie/${id}/recommendations`, API_OPTIONS);
-                const providersPromise = fetch(`${API_BASE_URL}/movie/${id}/watch/providers`, API_OPTIONS);
+            // The rest of the TMDB API calls
+            const detailsPromise = fetch(`${API_BASE_URL}/movie/${id}`, API_OPTIONS);
+            const recommendationsPromise = fetch(`${API_BASE_URL}/movie/${id}/recommendations`, API_OPTIONS);
+            const providersPromise = fetch(`${API_BASE_URL}/movie/${id}/watch/providers`, API_OPTIONS);
 
-                const [detailsResponse, recommendationsResponse, providersResponse] = await Promise.all([
-                    detailsPromise,
-                    recommendationsPromise,
-                    providersPromise
-                ]);
+            const [detailsResponse, recommendationsResponse, providersResponse] = await Promise.all([
+                detailsPromise,
+                recommendationsPromise,
+                providersPromise
+            ]);
 
-                if (!detailsResponse.ok) {
-                    throw new Error('Failed to fetch movie details.');
-                }
-
-                const detailsData = await detailsResponse.json();
-                setMovie(detailsData);
-
-                if (recommendationsResponse.ok) {
-                    const recommendationsData = await recommendationsResponse.json();
-                    setRecommended(recommendationsData.results || []);
-                }
-
-                if (providersResponse.ok) {
-                    const providersData = await providersResponse.json();
-                    if (providersData.results && providersData.results[userCountry]) {
-                        setWatchProviders(providersData.results[userCountry]);
-                    }
-                }
-
-            } catch (err) {
-                setError(err.message);
-            } finally {
-                setIsLoading(false);
+            if (!detailsResponse.ok) {
+                throw new Error('Failed to fetch movie details.');
             }
+
+            const detailsData = await detailsResponse.json();
+            setMovie(detailsData);
+
+            if (recommendationsResponse.ok) {
+                const recommendationsData = await recommendationsResponse.json();
+                setRecommended(recommendationsData.results || []);
+            }
+
+            if (providersResponse.ok) {
+                const providersData = await providersResponse.json();
+                if (providersData.results && providersData.results[userCountry]) {
+                    setWatchProviders(providersData.results[userCountry]);
+                }
+            }
+
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setIsLoading(false);
         }
-        fetchAllData();
-    }, [id]);
+    }
+    fetchAllData();
+}, [id]);
 
     return (
         <main>
