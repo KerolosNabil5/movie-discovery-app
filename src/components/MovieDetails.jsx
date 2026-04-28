@@ -30,9 +30,9 @@ function MovieDetails() {
             setWatchProviders(null);
 
             try {
-                const geoResponse = await fetch('http://ip-api.com/json/?fields=countryCode');
+                const geoResponse = await fetch('https://ipapi.co/json/');
                 const geoData = await geoResponse.json();
-                const userCountry = geoData.countryCode || 'US';
+                const userCountry = geoData.country_code || 'US';
 
                 const detailsPromise = fetch(`${API_BASE_URL}/movie/${id}`, API_OPTIONS);
                 const recommendationsPromise = fetch(`${API_BASE_URL}/movie/${id}/recommendations`, API_OPTIONS);
